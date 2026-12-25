@@ -62,7 +62,7 @@ function DataTrain() {
   return (
     <div className="train-track" aria-hidden="true">
       <svg className="train" viewBox="0 0 390 76">
-        {[["CSV", "#12606b"], ["CLEAN", "#0e7c86"], ["CHARTS", "#172238"]].map(([label, color], i) => (
+        {[["CSV", "#1e40af"], ["CLEAN", "#1e40af"], ["CHARTS", "#172238"]].map(([label, color], i) => (
           <g key={label} transform={`translate(${i * 92} 0)`}>
             <rect x="4" y="22" width="80" height="34" rx="8" fill={color} />
             <text x="44" y="44" textAnchor="middle" fill="#fff" fontSize="13" fontWeight="700">{label}</text>
@@ -72,9 +72,9 @@ function DataTrain() {
           </g>
         ))}
         <g transform="translate(280 0)">
-          <rect x="4" y="10" width="40" height="46" rx="7" fill="#f29f0f" />
+          <rect x="4" y="10" width="40" height="46" rx="7" fill="#2563eb" />
           <rect x="12" y="18" width="24" height="16" rx="3" fill="#fff" />
-          <rect x="40" y="28" width="52" height="28" rx="10" fill="#f29f0f" />
+          <rect x="40" y="28" width="52" height="28" rx="10" fill="#2563eb" />
           <rect x="68" y="12" width="13" height="18" fill="#172238" />
           <path d="M90 44l16 16H88z" fill="#172238" />
           {wheel(22)}

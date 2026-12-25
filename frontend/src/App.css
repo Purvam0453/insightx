@@ -10,10 +10,10 @@
   --border: #e9eaf2;
   --text: #171a2b;
   --muted: #858ba2;
-  --purple: #a9621b;
+  --purple: #1d4ed8;
   --blue: #5578f5;
   --cyan: #26b9d8;
-  --gradient: linear-gradient(135deg, #f29f0f, #f29f0f);
+  --gradient: linear-gradient(135deg, #2563eb, #2563eb);
   --shadow: 0 8px 30px rgba(37, 42, 80, 0.055);
 }
 
@@ -50,7 +50,7 @@ button:disabled {
   display: flex;
   min-height: 100vh;
   background:
-    radial-gradient(circle at 80% 0%, rgba(242, 159, 15, .055), transparent 28%),
+    radial-gradient(circle at 80% 0%, rgba(37,99,235, .055), transparent 28%),
     var(--bg);
 }
 
@@ -118,7 +118,7 @@ button:disabled {
   border-radius: 14px;
   color: white;
   background: var(--gradient);
-  box-shadow: 0 7px 17px rgba(242, 159, 15, .25);
+  box-shadow: 0 7px 17px rgba(37,99,235, .25);
 }
 
 .brand-highlight {
@@ -168,7 +168,7 @@ button:disabled {
 .nav-item.active {
   color: #101a2e;
   background: linear-gradient(100deg, #e9eff8, #eef2f9);
-  border-color: #f1cf8e;
+  border-color: #bfdbfe;
   font-weight: 700;
 }
 
@@ -295,7 +295,7 @@ button:disabled {
 
 .top-search:focus-within {
   border-color: var(--purple);
-  box-shadow: 0 0 0 3px rgba(242, 159, 15, .09);
+  box-shadow: 0 0 0 3px rgba(37,99,235, .09);
 }
 
 .top-search input {
@@ -676,12 +676,12 @@ tbody tr:hover {
   border: 0;
   background: var(--gradient);
   color: #fff;
-  box-shadow: 0 6px 16px rgba(242, 159, 15, .19);
+  box-shadow: 0 6px 16px rgba(37,99,235, .19);
 }
 
 .primary-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(242, 159, 15, .29);
+  box-shadow: 0 10px 24px rgba(37,99,235, .29);
 }
 
 .outline-btn {
@@ -714,7 +714,7 @@ tbody tr:hover {
   align-items: center;
   gap: 16px;
   padding: 52px 22px;
-  border: 2px dashed #e9c98f;
+  border: 2px dashed #bfdbfe;
   border-radius: 19px;
   background: linear-gradient(140deg, #fbfdfe, #f6f9fc);
   text-align: center;
@@ -724,7 +724,7 @@ tbody tr:hover {
 .upload-box:hover,
 .upload-box.dragging {
   border-color: var(--purple);
-  background: #fdf8ee;
+  background: #eff6ff;
 }
 
 .upload-box h2 {
@@ -940,7 +940,7 @@ tbody tr:hover {
 
 .quick-actions button:hover {
   transform: translateY(-3px);
-  border-color: #f1cf8e;
+  border-color: #bfdbfe;
 }
 
 .quick-actions button span {
@@ -1131,7 +1131,7 @@ tbody tr:hover {
 
 .chat-input-area input:focus {
   border-color: var(--purple);
-  box-shadow: 0 0 0 3px rgba(242, 159, 15, .08);
+  box-shadow: 0 0 0 3px rgba(37,99,235, .08);
 }
 
 .chat-input-area button {
@@ -1428,3 +1428,9 @@ tbody tr:hover {
 .profile-form > label input { padding: 12px 14px; border: 1px solid var(--border); border-radius: 11px; background: #fff; color: var(--text); font-weight: 400; }
 .profile-photo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .profile-form .action-row { margin-top: 4px; }
+
+
+/* Simple white + blue */
+.app-shell { background: #f8faff; }
+.app-shell :is(.primary-btn, .chat-input-area button, .chat-message.user .message-bubble, .brand-icon, .profile-avatar) { color: #fff; }
+.app-shell .primary-btn .spin { color: #fff; }

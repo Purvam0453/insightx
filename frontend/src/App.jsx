@@ -478,8 +478,8 @@ function AnalyticsPage({ analytics, charts, search }) {
   }));
 
   const groups = [
-    ["Numeric columns", Object.entries(charts.numeric_charts).filter(matches), "#f29f0f"],
-    ["Categories (top 10)", Object.entries(charts.categorical_charts).filter(matches), "#12606b"],
+    ["Numeric columns", Object.entries(charts.numeric_charts).filter(matches), "#2563eb"],
+    ["Categories (top 10)", Object.entries(charts.categorical_charts).filter(matches), "#60a5fa"],
   ];
 
   return (
