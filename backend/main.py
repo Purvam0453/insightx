@@ -1,13 +1,15 @@
 
-from fastapi import FastAPI, UploadFile, File, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from typing import Optional
-import pandas as pd
-import numpy as np
+import os
 import io
 import re
 import math
+
+import numpy as np
+import pandas as pd
+
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 
 # ==================================================
@@ -22,11 +24,8 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"]
 )
@@ -54,7 +53,6 @@ def require_dataset():
             status_code=400,
             detail="Please enter and approve a dataset first."
         )
-
     return current_df
 
 
@@ -68,13 +66,13 @@ def safe_number(value):
     except (TypeError, ValueError):
         pass
 
-    if isinstance(value, (np.integer,)):
+    if isinstance(value, np.integer):
         return int(value)
 
-    if isinstance(value, (np.bool_,)):
+    if isinstance(value, np.bool_):
         return bool(value)
 
-    if isinstance(value, (np.floating,)):
+    if isinstance(value, np.floating):
         value = float(value)
 
     if isinstance(value, (int, float)):
@@ -85,13 +83,11 @@ def safe_number(value):
     if isinstance(value, (pd.Timestamp, np.datetime64)):
         return str(value)
 
-    return str(value) if not isinstance(value, (str, bool)) else value
+    return value if isinstance(value, (str, bool)) else str(value)
 
 
 def get_numeric_columns(df):
-    return df.select_dtypes(
-        include=["number"]
-    ).columns.tolist()
+    return df.select_dtypes(include=["number"]).columns.tolist()
 
 
 def get_categorical_columns(df):
@@ -101,9 +97,11 @@ def get_categorical_columns(df):
 
 
 def get_preview(df, limit=10):
-    # Build plain dicts so that NaN/NaT become null in JSON.
     return [
-        {str(column): safe_number(value) for column, value in row.items()}
+        {
+            str(column): safe_number(value)
+            for column, value in row.items()
+        }
         for row in df.head(limit).to_dict(orient="records")
     ]
 
@@ -120,8 +118,7 @@ def get_numeric_summary(df):
 
     for column in get_numeric_columns(df):
         series = pd.to_numeric(
-            df[column],
-            errors="coerce"
+            df[column], errors="coerce"
         ).dropna()
 
         if series.empty:
@@ -156,8 +153,7 @@ def analyze_dataset(df):
     for column, count in missing.items():
         if count > 0:
             percentage = (
-                count / len(df) * 100
-                if len(df) else 0
+                count / len(df) * 100 if len(df) else 0
             )
 
             missing_columns.append({
@@ -170,8 +166,7 @@ def analyze_dataset(df):
 
     for column in get_numeric_columns(df):
         series = pd.to_numeric(
-            df[column],
-            errors="coerce"
+            df[column], errors="coerce"
         )
 
         negative_count = int((series < 0).sum())
@@ -242,9 +237,7 @@ def analyze_dataset(df):
         quality_score = max(
             0,
             round(
-                100
-                - missing_percentage
-                - duplicate_percentage
+                100 - missing_percentage - duplicate_percentage
             )
         )
 
@@ -253,7 +246,9 @@ def analyze_dataset(df):
         "total_rows": int(len(df)),
         "total_columns": int(len(df.columns)),
         "numeric_columns": int(len(get_numeric_columns(df))),
-        "categorical_columns": int(len(get_categorical_columns(df))),
+        "categorical_columns": int(
+            len(get_categorical_columns(df))
+        ),
         "total_missing_values": total_missing,
         "duplicate_rows": duplicate_count,
         "missing_columns": missing_columns,
@@ -316,9 +311,7 @@ def clean_dataset(
             )
 
             if missing_count > 0:
-                modes = cleaned[column].mode(
-                    dropna=True
-                )
+                modes = cleaned[column].mode(dropna=True)
 
                 if not modes.empty:
                     cleaned[column] = cleaned[column].fillna(
@@ -342,19 +335,14 @@ def generate_charts(df):
 
     for column in get_numeric_columns(df):
         series = pd.to_numeric(
-            df[column],
-            errors="coerce"
+            df[column], errors="coerce"
         ).dropna()
 
         if series.empty:
             continue
 
         numeric_charts[str(column)] = {
-            "labels": [
-                "Minimum",
-                "Average",
-                "Maximum"
-            ],
+            "labels": ["Minimum", "Average", "Maximum"],
             "values": [
                 safe_number(series.min()),
                 safe_number(series.mean()),
@@ -368,20 +356,14 @@ def generate_charts(df):
         if series.empty:
             continue
 
-        counts = (
-            series.astype(str)
-            .value_counts()
-            .head(10)
-        )
+        counts = series.astype(str).value_counts().head(10)
 
         categorical_charts[str(column)] = {
             "labels": [
-                str(value)
-                for value in counts.index.tolist()
+                str(value) for value in counts.index.tolist()
             ],
             "values": [
-                int(value)
-                for value in counts.values
+                int(value) for value in counts.values
             ]
         }
 
@@ -398,9 +380,7 @@ def generate_charts(df):
 def generate_dashboard(df):
     normalized_columns = {
         re.sub(
-            r"[^a-z0-9]",
-            "",
-            str(column).lower()
+            r"[^a-z0-9]", "", str(column).lower()
         ): column
         for column in df.columns
     }
@@ -409,7 +389,6 @@ def generate_dashboard(df):
         for candidate in candidates:
             if candidate in normalized_columns:
                 return normalized_columns[candidate]
-
         return None
 
     sales_column = find_column([
@@ -422,17 +401,13 @@ def generate_dashboard(df):
     ])
 
     profit_column = find_column([
-        "totalprofit",
-        "profit"
+        "totalprofit", "profit"
     ])
 
-    order_column = find_column([
-        "orderid"
-    ])
+    order_column = find_column(["orderid"])
 
     customer_column = find_column([
-        "customerid",
-        "customer"
+        "customerid", "customer"
     ])
 
     total_sales = None
@@ -440,22 +415,18 @@ def generate_dashboard(df):
     total_customers = None
 
     if sales_column is not None:
-        if pd.api.types.is_numeric_dtype(df[sales_column]):
-            total_sales = safe_number(
-                pd.to_numeric(
-                    df[sales_column],
-                    errors="coerce"
-                ).sum()
-            )
+        total_sales = safe_number(
+            pd.to_numeric(
+                df[sales_column], errors="coerce"
+            ).sum()
+        )
 
     if profit_column is not None:
-        if pd.api.types.is_numeric_dtype(df[profit_column]):
-            total_profit = safe_number(
-                pd.to_numeric(
-                    df[profit_column],
-                    errors="coerce"
-                ).sum()
-            )
+        total_profit = safe_number(
+            pd.to_numeric(
+                df[profit_column], errors="coerce"
+            ).sum()
+        )
 
     if customer_column is not None:
         total_customers = int(
@@ -517,10 +488,8 @@ def health():
 
 @app.post("/upload")
 async def upload_dataset(file: UploadFile = File(...)):
-    global original_df
-    global current_df
-    global current_filename
-    global processing_status
+    global original_df, current_df
+    global current_filename, processing_status
     global processing_report
 
     filename = file.filename or ""
@@ -586,16 +555,12 @@ async def upload_dataset(file: UploadFile = File(...)):
                 for index, column in enumerate(new_df.columns)
             ]
 
-        # Replace old dataset completely.
         original_df = new_df.copy()
         current_df = None
         current_filename = filename
 
         processing_status = "pending_review"
-
-        processing_report = analyze_dataset(
-            original_df
-        )
+        processing_report = analyze_dataset(original_df)
 
         return {
             "success": True,
@@ -658,8 +623,7 @@ class CleaningApproval(BaseModel):
 
 @app.post("/process/approve")
 def approve_cleaning(request: CleaningApproval):
-    global current_df
-    global processing_status
+    global current_df, processing_status
 
     if original_df is None:
         raise HTTPException(
@@ -694,18 +658,14 @@ def approve_cleaning(request: CleaningApproval):
             "missing_values": int(
                 original_df.isnull().sum().sum()
             ),
-            "duplicates": int(
-                original_df.duplicated().sum()
-            )
+            "duplicates": int(original_df.duplicated().sum())
         },
         "after": {
             "rows": int(len(current_df)),
             "missing_values": int(
                 current_df.isnull().sum().sum()
             ),
-            "duplicates": int(
-                current_df.duplicated().sum()
-            )
+            "duplicates": int(current_df.duplicated().sum())
         },
         "dashboard_ready": True
     }
@@ -717,8 +677,7 @@ def approve_cleaning(request: CleaningApproval):
 
 @app.post("/process/reject")
 def reject_cleaning():
-    global current_df
-    global processing_status
+    global current_df, processing_status
 
     if original_df is None:
         raise HTTPException(
@@ -768,9 +727,7 @@ def dataset_info():
 
 @app.get("/dashboard")
 def dashboard():
-    return generate_dashboard(
-        require_dataset()
-    )
+    return generate_dashboard(require_dataset())
 
 
 # ==================================================
@@ -792,8 +749,7 @@ def analytics():
         "numeric_summary": get_numeric_summary(df),
         "missing_values": get_missing_values(df),
         "numeric_columns": [
-            str(column)
-            for column in get_numeric_columns(df)
+            str(column) for column in get_numeric_columns(df)
         ],
         "categorical_columns": [
             str(column)
@@ -822,10 +778,8 @@ def charts():
 
 @app.delete("/clear-dataset")
 def clear_dataset():
-    global original_df
-    global current_df
-    global current_filename
-    global processing_status
+    global original_df, current_df
+    global current_filename, processing_status
     global processing_report
 
     previous_filename = current_filename
@@ -869,17 +823,25 @@ def chat(request: ChatRequest):
     columns = df.columns.tolist()
 
     def normalize(text):
-        return re.sub(r"[_\W]+", " ", str(text).lower()).strip()
+        return re.sub(
+            r"[_\W]+", " ", str(text).lower()
+        ).strip()
 
     words = f" {normalize(question)} "
 
     def has(*keywords):
-        return any(f" {keyword} " in words for keyword in keywords)
+        return any(
+            f" {keyword} " in words
+            for keyword in keywords
+        )
 
     def find_matched_column():
-        # Longest name first, so "Total Sales" wins over "Sales".
-        for column in sorted(numeric_columns, key=lambda c: -len(str(c))):
+        for column in sorted(
+            numeric_columns,
+            key=lambda c: -len(str(c))
+        ):
             name = normalize(column)
+
             if name and f" {name} " in words:
                 return column
 
@@ -935,8 +897,7 @@ def chat(request: ChatRequest):
     elif has("average", "mean", "avg"):
         if matched_column is not None:
             value = pd.to_numeric(
-                df[matched_column],
-                errors="coerce"
+                df[matched_column], errors="coerce"
             ).mean()
 
             answer = (
@@ -970,7 +931,8 @@ def chat(request: ChatRequest):
 
             answer = (
                 "Maximum values: " + "; ".join(details)
-                if details else "No numeric columns are available."
+                if details
+                else "No numeric columns are available."
             )
 
     elif has("minimum", "min", "lowest", "smallest"):
@@ -987,15 +949,16 @@ def chat(request: ChatRequest):
 
             answer = (
                 "Minimum values: " + "; ".join(details)
-                if details else "No numeric columns are available."
+                if details
+                else "No numeric columns are available."
             )
 
     elif has("row", "rows", "record", "records"):
-        answer = (
-            f"Your dataset contains {len(df):,} rows."
-        )
+        answer = f"Your dataset contains {len(df):,} rows."
 
-    elif has("column", "columns", "field", "fields") and not has("sum", "totals"):
+    elif has("column", "columns", "field", "fields") and not has(
+        "sum", "totals"
+    ):
         answer = (
             f"Your dataset contains {len(columns)} columns: "
             + ", ".join(map(str, columns))
@@ -1004,8 +967,7 @@ def chat(request: ChatRequest):
     elif has("sum", "total", "totals"):
         if matched_column is not None:
             value = pd.to_numeric(
-                df[matched_column],
-                errors="coerce"
+                df[matched_column], errors="coerce"
             ).sum()
 
             answer = (
@@ -1049,15 +1011,17 @@ def chat(request: ChatRequest):
 
 
 # ==================================================
-# RUN SERVER
+# RUN SERVER - RENDER AND LOCAL
 # ==================================================
 
 if __name__ == "__main__":
     import uvicorn
 
+    port = int(os.environ.get("PORT", 8000))
+
     uvicorn.run(
         "main:app",
-        host="127.0.0.1",
-        port=8000,
-        reload=True
+        host="0.0.0.0",
+        port=port,
+        reload=False
     )

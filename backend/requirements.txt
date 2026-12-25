@@ -1,7 +1,8 @@
+
 fastapi
 uvicorn
 pandas
 numpy
+python-multipart
 openpyxl
 xlrd
-python-multipart
