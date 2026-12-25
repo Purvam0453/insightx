@@ -1,0 +1,6 @@
+Order ID,Customer ID,Product,City,Sales,Profit
+1,C1,Laptop,Pune,55000,5000
+2,C2,Mouse,Delhi,,100
+3,C1,Laptop,Pune,52000,-200
+4,C3,Keyboard,,1500,300
+4,C3,Keyboard,,1500,300
